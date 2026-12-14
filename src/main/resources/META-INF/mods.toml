@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="danoaleatorio"
+version="1.0.0"
+displayName="Dano Aleatório"
+authors="Carlos"
+description='''
+Cada golpe corpo a corpo que você dá causa um dano sorteado de 1 a 1.000, ignorando a arma.
+'''
+
+[[dependencies.danoaleatorio]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.danoaleatorio]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
