@@ -4,11 +4,11 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="danoaleatorio"
-version="1.0.0"
+version="1.0.1"
 displayName="Dano Aleatório"
 authors="Carlos"
 description='''
-Cada golpe corpo a corpo que você dá causa um dano sorteado de 1 a 1.000, ignorando a arma.
+Cada golpe corpo a corpo que você dá causa um dano sorteado de 1 a 100, ignorando a arma.
 '''
 
 [[dependencies.danoaleatorio]]

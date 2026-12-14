@@ -9,7 +9,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Cada golpe corpo a corpo do jogador causa um dano sorteado de 1 a 1.000,
+ * Cada golpe corpo a corpo do jogador causa um dano sorteado de 1 a 100,
  * não importa a arma. O sorteio vale para o dano final (depois da armadura do alvo),
  * então o número sorteado é exatamente o que tira da vida do alvo.
  */
@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 public class DanoAleatorio {
     public static final String MODID = "danoaleatorio";
     public static final int DANO_MINIMO = 1;
-    public static final int DANO_MAXIMO = 1000;
+    public static final int DANO_MAXIMO = 100;
 
     public DanoAleatorio() {
         MinecraftForge.EVENT_BUS.register(this);
