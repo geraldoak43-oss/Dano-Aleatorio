@@ -49,6 +49,9 @@ public class BarreiraEventos {
     private static final String PARADO = "barreira_parado";          // projétil congelado (ticks restantes)
     private static final String ESM = "barreira_esm";                // quantos ticks esmagado
     private static final String ESM_T = "barreira_esm_t";            // tickCount do último esmagamento
+    private static final String ESM_VIDA = "barreira_esm_vida";      // vida que o mob tinha ao começar a ser prensado
+    private static final int TICKS_PARA_MORRER = 60;                 // 3 segundos prensado na parede = morte
+    private static final int TICKS_ATE_VIDA_BAIXA = 20;              // em 1 segundo a vida cai até o mínimo
 
     private static final double FOLGA = 1.0D;           // distância da barreira até o corpo: 1 bloco
     private static final double MEIA_LARGURA_JOGADOR = 0.3D;
@@ -259,6 +262,11 @@ public class BarreiraEventos {
                 AABB alvo = mb.move(rx * passo, 0.0D, rz * passo);
                 if (nivel.noCollision(m, alvo)) {
                     m.setPos(m.getX() + rx * passo, m.getY(), m.getZ() + rz * passo);
+                    if (fr < 1.0D) {
+                        // só coube um pedacinho: tem parede logo atrás, ele está sendo prensado
+                        esmagar(nivel, p, m, nx, nz);
+                        return;
+                    }
                     m.setDeltaMovement(m.getDeltaMovement().multiply(0.3D, 1.0D, 0.3D).add(rx * 0.25D, 0.04D, rz * 0.25D));
                     m.hurtMarked = true;
                     if (m.tickCount % 4 == 0) {
@@ -280,26 +288,45 @@ public class BarreiraEventos {
         d.putInt(ESM_T, m.tickCount);
         double cx = m.getX(), cy = m.getY() + m.getBbHeight() / 2.0D, cz = m.getZ();
 
+        // preso: não anda, não ataca
+        m.getNavigation().stop();
+        m.setDeltaMovement(0.0D, Math.min(0.0D, m.getDeltaMovement().y), 0.0D);
+        m.setTarget(null);
+
         if (n == 1) {
+            d.putFloat(ESM_VIDA, m.getHealth());
             nivel.playSound(null, cx, cy, cz, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.2F, 0.5F);
             nivel.playSound(null, cx, cy, cz, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5F, 0.5F);
         }
         if (n % 3 == 1) {
             Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY.with(() -> m), new EsmagarPacote(m.getId(), 6));
         }
-        // lascas do bloco que está atrás dele + sangue
+
+        // a vida cai até o mínimo no primeiro segundo (e fica lá), sem matar antes dos 3 segundos
+        float inicio = d.getFloat(ESM_VIDA);
+        float minima = Math.max(1.0F, m.getMaxHealth() * 0.1F);
+        if (inicio > minima) {
+            float t = Math.min(1.0F, n / (float) TICKS_ATE_VIDA_BAIXA);
+            float alvo = inicio - (inicio - minima) * t;
+            if (m.getHealth() > alvo) m.setHealth(alvo);
+        }
+
+        // lascas do bloco da parede + sangue
         BlockPos atras = BlockPos.containing(cx + nx * (m.getBbWidth() / 2.0D + 0.4D), cy, cz + nz * (m.getBbWidth() / 2.0D + 0.4D));
         BlockState estado = nivel.getBlockState(atras);
         if (estado.isAir()) estado = Blocks.STONE.defaultBlockState();
-        nivel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, estado), cx, cy, cz, 6, 0.3D, 0.4D, 0.3D, 0.05D);
-        nivel.sendParticles(SANGUE, cx, cy, cz, 3, 0.3D, 0.4D, 0.3D, 0.0D);
+        nivel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, estado), cx, cy, cz, 3, 0.4D, 0.1D, 0.4D, 0.05D);
+        if (n % 2 == 0) nivel.sendParticles(SANGUE, cx, m.getY() + 0.1D, cz, 2, 0.5D, 0.05D, 0.5D, 0.0D);
 
-        if (n % 4 == 0) {
+        if (n % 10 == 0 && n < TICKS_PARA_MORRER) {
             nivel.playSound(null, cx, cy, cz, SoundEvents.TURTLE_EGG_CRACK, SoundSource.HOSTILE, 1.0F, 0.4F + nivel.random.nextFloat() * 0.3F);
-            nivel.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 8, 0.3D, 0.4D, 0.3D, 0.3D);
-            m.invulnerableTime = 0;
+            nivel.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 8, 0.4D, 0.1D, 0.4D, 0.3D);
+        }
+
+        if (n >= TICKS_PARA_MORRER) {                 // 3 segundos inteiros: acabou
             m.setLastHurtByMob(p);
-            m.hurt(m.damageSources().cramming(), 3.0F + n * 0.5F);
+            m.invulnerableTime = 0;
+            m.hurt(m.damageSources().genericKill(), 1.0E6F);
         }
     }
 

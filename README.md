@@ -9,6 +9,7 @@ Com a barreira ligada:
 - **Projéteis param no ar a 1 bloco de você** (flechas, bolas de fogo, poções...) e somem depois de um instante.
   Os seus próprios projéteis não são afetados.
 - **Mobs não chegam perto**: ficam a 1 bloco. Se você andar contra eles, são empurrados.
-- Se o mob **não tiver pra onde ir** (parede, bloco atrás), ele é **esmagado**: fica achatado, o bloco de trás
-  se despedaça e, quando morre, há uma onda de choque que joga os mobs em volta pra longe.
+- **Esmagamento na parede:** se você prensar o mob contra uma parede, ele vira uma **panqueca**. Se ficar
+  prensado por **3 segundos inteiros**, ele morre (com uma onda de choque que joga os mobs em volta pra longe).
+  Se você soltar antes, ele sobrevive, mas com a vida bem baixa.
 - Seus pets (lobos, gatos, cavalos domados) e os zumbis domesticados do mod Zumbi Domesticável não são empurrados.

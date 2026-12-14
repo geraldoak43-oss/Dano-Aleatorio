@@ -23,15 +23,18 @@ public final class BarreiraCliente {
     public static final KeyMapping TECLA = new KeyMapping(
         "key.barreirainfinita.alternar", GLFW.GLFW_KEY_X, "key.categories.barreirainfinita");
 
-    /** id da entidade -> tick do jogo em que o achatamento termina */
-    private static final Map<Integer, Long> ESMAGADOS = new HashMap<>();
+    /** id da entidade -> {tick em que começou a achatar, tick em que termina} */
+    private static final Map<Integer, long[]> ESMAGADOS = new HashMap<>();
 
     private BarreiraCliente() {}
 
     public static void marcarEsmagado(int id, int duracao) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        ESMAGADOS.put(id, mc.level.getGameTime() + duracao);
+        long agora = mc.level.getGameTime();
+        long[] atual = ESMAGADOS.get(id);
+        long inicio = (atual != null && atual[1] >= agora) ? atual[0] : agora;   // continua a transição se já estava achatando
+        ESMAGADOS.put(id, new long[] {inicio, agora + duracao});
     }
 
     @Mod.EventBusSubscriber(modid = BarreiraInfinita.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -55,16 +58,21 @@ public final class BarreiraCliente {
             }
             if (mc.level != null && !ESMAGADOS.isEmpty()) {
                 long agora = mc.level.getGameTime();
-                ESMAGADOS.values().removeIf(fim -> fim < agora);
+                ESMAGADOS.values().removeIf(v -> v[1] < agora);
             }
         }
 
         @SubscribeEvent
         public static void desenhar(RenderLivingEvent.Pre<?, ?> ev) {
             if (ESMAGADOS.isEmpty()) return;
-            if (ESMAGADOS.containsKey(ev.getEntity().getId())) {
-                // achatado no chão: largo e baixo
-                ev.getPoseStack().scale(1.3F, 0.55F, 1.3F);
+            long[] v = ESMAGADOS.get(ev.getEntity().getId());
+            if (v != null) {
+                // vai ficando achatado em ~8 ticks e vira uma panqueca: bem largo e fininho
+                long agora = Minecraft.getInstance().level.getGameTime();
+                float t = Math.min(1.0F, (agora - v[0] + ev.getPartialTick()) / 8.0F);
+                float largura = 1.0F + 0.7F * t;
+                float altura = 1.0F - 0.88F * t;
+                ev.getPoseStack().scale(largura, altura, largura);
             }
         }
     }
