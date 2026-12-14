@@ -3,22 +3,23 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 
 [[mods]]
-modId="danoaleatorio"
-version="1.0.1"
-displayName="Dano Aleatório"
+modId="barreirainfinita"
+version="1.0.0"
+displayName="Barreira Infinita"
 authors="Carlos"
 description='''
-Cada golpe corpo a corpo que você dá causa um dano sorteado de 1 a 100, ignorando a arma.
+Barreira infinita estilo Gojo, ligada e desligada com a tecla X. Nada te machuca, projéteis param a 1 bloco
+e mobs não chegam perto: se você andar contra eles, são empurrados e, sem saída, esmagados.
 '''
 
-[[dependencies.danoaleatorio]]
+[[dependencies.barreirainfinita]]
     modId="forge"
     mandatory=true
     versionRange="[47,)"
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.danoaleatorio]]
+[[dependencies.barreirainfinita]]
     modId="minecraft"
     mandatory=true
     versionRange="[1.20.1,1.21)"

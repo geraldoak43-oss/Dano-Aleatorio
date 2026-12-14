@@ -29,14 +29,14 @@ jobs:
       - name: Guardar o .jar
         uses: actions/upload-artifact@v4
         with:
-          name: danoaleatorio
+          name: barreirainfinita
           path: build/libs/*.jar
 
       - name: Publicar na aba Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Dano Aleatório (versão ${{ github.run_number }})
+          name: Barreira Infinita (versão ${{ github.run_number }})
           body: Baixe o arquivo .jar abaixo e coloque na pasta mods do perfil Forge 1.20.1.
           files: build/libs/*.jar
           make_latest: true

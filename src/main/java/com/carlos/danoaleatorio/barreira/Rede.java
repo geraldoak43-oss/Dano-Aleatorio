@@ -1,0 +1,19 @@
+package com.carlos.danoaleatorio.barreira;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+/** Canal de rede: tecla X (cliente -> servidor) e efeito de esmagamento (servidor -> cliente). */
+public final class Rede {
+    private static final String VERSAO = "1";
+    public static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(
+        new ResourceLocation(BarreiraInfinita.MODID, "principal"), () -> VERSAO, VERSAO::equals, VERSAO::equals);
+
+    private Rede() {}
+
+    public static void registrar() {
+        CANAL.registerMessage(0, AlternarPacote.class, AlternarPacote::escrever, AlternarPacote::ler, AlternarPacote::tratar);
+        CANAL.registerMessage(1, EsmagarPacote.class, EsmagarPacote::escrever, EsmagarPacote::ler, EsmagarPacote::tratar);
+    }
+}

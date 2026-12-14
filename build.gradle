@@ -4,11 +4,11 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
 }
 
-version = '1.0.1'
+version = '1.0.0'
 group = 'com.carlos.danoaleatorio'
 
 base {
-    archivesName = 'danoaleatorio'
+    archivesName = 'barreirainfinita'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -28,7 +28,7 @@ tasks.withType(JavaCompile).configureEach {
 jar {
     manifest {
         attributes([
-            'Specification-Title'     : 'danoaleatorio',
+            'Specification-Title'     : 'barreirainfinita',
             'Specification-Vendor'    : 'Carlos',
             'Specification-Version'   : '1',
             'Implementation-Title'    : project.name,
