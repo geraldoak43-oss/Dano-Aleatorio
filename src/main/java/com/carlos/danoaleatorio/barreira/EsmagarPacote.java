@@ -11,25 +11,31 @@ import net.minecraftforge.network.NetworkEvent;
 public class EsmagarPacote {
     public final int idEntidade;
     public final int duracao;
+    public final float nx;
+    public final float nz;
 
-    public EsmagarPacote(int idEntidade, int duracao) {
+    public EsmagarPacote(int idEntidade, int duracao, float nx, float nz) {
         this.idEntidade = idEntidade;
         this.duracao = duracao;
+        this.nx = nx;
+        this.nz = nz;
     }
 
     public static void escrever(EsmagarPacote p, FriendlyByteBuf buf) {
         buf.writeVarInt(p.idEntidade);
         buf.writeVarInt(p.duracao);
+        buf.writeFloat(p.nx);
+        buf.writeFloat(p.nz);
     }
 
     public static EsmagarPacote ler(FriendlyByteBuf buf) {
-        return new EsmagarPacote(buf.readVarInt(), buf.readVarInt());
+        return new EsmagarPacote(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat());
     }
 
     public static void tratar(EsmagarPacote p, Supplier<NetworkEvent.Context> ctx) {
         NetworkEvent.Context c = ctx.get();
         c.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-            () -> () -> com.carlos.danoaleatorio.barreira.cliente.BarreiraCliente.marcarEsmagado(p.idEntidade, p.duracao)));
+            () -> () -> com.carlos.danoaleatorio.barreira.cliente.BarreiraCliente.marcarEsmagado(p.idEntidade, p.duracao, p.nx, p.nz)));
         c.setPacketHandled(true);
     }
 }

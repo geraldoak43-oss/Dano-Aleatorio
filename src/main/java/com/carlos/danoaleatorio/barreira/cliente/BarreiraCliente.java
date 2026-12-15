@@ -9,6 +9,8 @@ import com.carlos.danoaleatorio.barreira.AlternarPacote;
 import com.carlos.danoaleatorio.barreira.BarreiraInfinita;
 import com.carlos.danoaleatorio.barreira.Rede;
 
+import com.mojang.math.Axis;
+
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -23,18 +25,18 @@ public final class BarreiraCliente {
     public static final KeyMapping TECLA = new KeyMapping(
         "key.barreirainfinita.alternar", GLFW.GLFW_KEY_X, "key.categories.barreirainfinita");
 
-    /** id da entidade -> {tick em que começou a achatar, tick em que termina} */
-    private static final Map<Integer, long[]> ESMAGADOS = new HashMap<>();
+    /** id da entidade -> {tick em que começou, tick em que termina, direção x, direção z} */
+    private static final Map<Integer, float[]> ESMAGADOS = new HashMap<>();
 
     private BarreiraCliente() {}
 
-    public static void marcarEsmagado(int id, int duracao) {
+    public static void marcarEsmagado(int id, int duracao, float nx, float nz) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         long agora = mc.level.getGameTime();
-        long[] atual = ESMAGADOS.get(id);
-        long inicio = (atual != null && atual[1] >= agora) ? atual[0] : agora;   // continua a transição se já estava achatando
-        ESMAGADOS.put(id, new long[] {inicio, agora + duracao});
+        float[] atual = ESMAGADOS.get(id);
+        long inicio = (atual != null && atual[1] >= agora) ? (long) atual[0] : agora;   // continua a transição se já estava sendo espremido
+        ESMAGADOS.put(id, new float[] {inicio, agora + duracao, nx, nz});
     }
 
     @Mod.EventBusSubscriber(modid = BarreiraInfinita.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -65,14 +67,18 @@ public final class BarreiraCliente {
         @SubscribeEvent
         public static void desenhar(RenderLivingEvent.Pre<?, ?> ev) {
             if (ESMAGADOS.isEmpty()) return;
-            long[] v = ESMAGADOS.get(ev.getEntity().getId());
+            float[] v = ESMAGADOS.get(ev.getEntity().getId());
             if (v != null) {
-                // vai ficando achatado em ~8 ticks e vira uma panqueca: bem largo e fininho
+                // espremido de lado entre você e a parede: fica fino na direção da prensa e mais largo/alto no resto
                 long agora = Minecraft.getInstance().level.getGameTime();
                 float t = Math.min(1.0F, (agora - v[0] + ev.getPartialTick()) / 8.0F);
-                float largura = 1.0F + 0.7F * t;
-                float altura = 1.0F - 0.88F * t;
-                ev.getPoseStack().scale(largura, altura, largura);
+                float fino = 1.0F - 0.85F * t;      // direção da prensa
+                float lado = 1.0F + 0.6F * t;       // de lado
+                float alto = 1.0F + 0.12F * t;
+                float graus = (float) Math.toDegrees(Math.atan2(-v[3], v[2]));
+                ev.getPoseStack().mulPose(Axis.YP.rotationDegrees(graus));
+                ev.getPoseStack().scale(fino, alto, lado);
+                ev.getPoseStack().mulPose(Axis.YP.rotationDegrees(-graus));
             }
         }
     }

@@ -299,7 +299,7 @@ public class BarreiraEventos {
             nivel.playSound(null, cx, cy, cz, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5F, 0.5F);
         }
         if (n % 3 == 1) {
-            Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY.with(() -> m), new EsmagarPacote(m.getId(), 6));
+            Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY.with(() -> m), new EsmagarPacote(m.getId(), 6, (float) nx, (float) nz));
         }
 
         // a vida cai até o mínimo no primeiro segundo (e fica lá), sem matar antes dos 3 segundos
@@ -311,12 +311,25 @@ public class BarreiraEventos {
             if (m.getHealth() > alvo) m.setHealth(alvo);
         }
 
-        // lascas do bloco da parede + sangue
+        // lascas do bloco da parede
         BlockPos atras = BlockPos.containing(cx + nx * (m.getBbWidth() / 2.0D + 0.4D), cy, cz + nz * (m.getBbWidth() / 2.0D + 0.4D));
         BlockState estado = nivel.getBlockState(atras);
         if (estado.isAir()) estado = Blocks.STONE.defaultBlockState();
-        nivel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, estado), cx, cy, cz, 3, 0.4D, 0.1D, 0.4D, 0.05D);
-        if (n % 2 == 0) nivel.sendParticles(SANGUE, cx, m.getY() + 0.1D, cz, 2, 0.5D, 0.05D, 0.5D, 0.0D);
+        nivel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, estado), cx, cy, cz, 3, 0.2D, 0.4D, 0.2D, 0.05D);
+
+        // partículas vermelhas saindo do mob: nuvem de sangue + jatos de lado (espremido) e pra cima
+        nivel.sendParticles(SANGUE, cx, cy, cz, 10, 0.3D, 0.5D, 0.3D, 0.0D);
+        BlockParticleOption pedacos = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        double px = -nz, pz = nx;                           // direção "de lado" (perpendicular à prensa)
+        for (int i = 0; i < 2; i++) {
+            nivel.sendParticles(pedacos, cx, cy, cz, 0, px, 0.25D, pz, 0.25D + nivel.random.nextDouble() * 0.15D);
+            nivel.sendParticles(pedacos, cx, cy, cz, 0, -px, 0.25D, -pz, 0.25D + nivel.random.nextDouble() * 0.15D);
+        }
+        if (n % 2 == 0) {
+            nivel.sendParticles(pedacos, cx, m.getY() + m.getBbHeight(), cz, 0, 0.0D, 1.0D, 0.0D, 0.2D);
+            nivel.sendParticles(SANGUE, cx + px * 0.4D, cy, cz + pz * 0.4D, 4, 0.1D, 0.4D, 0.1D, 0.0D);
+            nivel.sendParticles(SANGUE, cx - px * 0.4D, cy, cz - pz * 0.4D, 4, 0.1D, 0.4D, 0.1D, 0.0D);
+        }
 
         if (n % 10 == 0 && n < TICKS_PARA_MORRER) {
             nivel.playSound(null, cx, cy, cz, SoundEvents.TURTLE_EGG_CRACK, SoundSource.HOSTILE, 1.0F, 0.4F + nivel.random.nextFloat() * 0.3F);
