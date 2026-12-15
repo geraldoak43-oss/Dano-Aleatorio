@@ -41,7 +41,9 @@ public final class AzulCliente {
     private static final ResourceLocation RISCO = new ResourceLocation(BarreiraInfinita.MODID, "textures/effect/azul_risco.png");
     private static final ResourceLocation NUCLEO = new ResourceLocation(BarreiraInfinita.MODID, "textures/effect/azul_nucleo.png");
 
-    private static final float ESC = 1.9F;   // tamanho dos riscos
+    private static final float ESC = 1.9F * 1.35F;   // tamanho dos riscos
+    public static final float TAMANHO = 1.35F;   // tamanho geral do Azul
+    public static final float TICKS_SURGIR = 22.0F;
     private static final int N_RISCOS = 16;
     private static final Quaternionf[] BASE = new Quaternionf[N_RISCOS];
     private static final float[] VEL = new float[N_RISCOS];
@@ -77,7 +79,7 @@ public final class AzulCliente {
         long agora = mc.level.getGameTime();
         double[] a = AZUIS.get(dono);
         if (a == null) {
-            AZUIS.put(dono, new double[] {x, y, z, x, y, z, agora});
+            AZUIS.put(dono, new double[] {x, y, z, x, y, z, agora, agora});
         } else {
             a[0] = a[3]; a[1] = a[4]; a[2] = a[5];
             a[3] = x; a[4] = y; a[5] = z; a[6] = agora;
@@ -163,7 +165,7 @@ public final class AzulCliente {
                 double[] a = ia.next().getValue();
                 if (agora - (long) a[6] > 4) { ia.remove(); continue; }
                 double x = a[0] + (a[3] - a[0]) * parcial, y = a[1] + (a[4] - a[1]) * parcial, z = a[2] + (a[5] - a[2]) * parcial;
-                float pulso = 1.0F + 0.06F * (float) Math.sin(tempo * 0.8F);
+                float pulso = (1.0F + 0.06F * (float) Math.sin(tempo * 0.8F)) * surgir((agora - (long) a[7] + parcial) / TICKS_SURGIR);
 
                 ps.pushPose();
                 ps.translate(x - cam.x, y - cam.y, z - cam.z);
@@ -185,9 +187,9 @@ public final class AzulCliente {
                 RenderType tn = RenderType.eyes(NUCLEO);
                 VertexConsumer vn = buf.getBuffer(tn);
                 ps.mulPose(ev.getCamera().rotation());
-                quad(vn, ps, 8.0F * pulso, 150);
-                quad(vn, ps, 3.6F * pulso, 255);
-                quad(vn, ps, 1.5F * pulso, 255);
+                quad(vn, ps, 8.0F * pulso * TAMANHO, 150);
+                quad(vn, ps, 3.6F * pulso * TAMANHO, 255);
+                quad(vn, ps, 1.5F * pulso * TAMANHO, 255);
                 buf.endBatch(tn);
                 ps.popPose();
             }
@@ -224,6 +226,14 @@ public final class AzulCliente {
                 AZUIS.clear(); SUGADOS.clear(); BLOCOS.clear();
             }
         }
+    }
+
+    /** Animação de surgimento: começa pequeno e cresce com um leve estouro até o tamanho final. */
+    public static float surgir(float t) {
+        if (t >= 1.0F) return 1.0F;
+        if (t <= 0.0F) return 0.0F;
+        float c1 = 1.70158F, c3 = c1 + 1.0F, u = t - 1.0F;
+        return 1.0F + c3 * u * u * u + c1 * u * u;
     }
 
     /** Fica fino (largura) conforme é puxado: o "~•" do Carlos. */
