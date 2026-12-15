@@ -15,6 +15,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.event.TickEvent;
@@ -28,8 +29,6 @@ public final class BarreiraCliente {
 
     public static final KeyMapping TECLA_HABILIDADE = new KeyMapping(
         "key.barreirainfinita.habilidade", GLFW.GLFW_KEY_C, "key.categories.barreirainfinita");
-    public static final KeyMapping TECLA_TROCAR = new KeyMapping(
-        "key.barreirainfinita.trocar", GLFW.GLFW_KEY_V, "key.categories.barreirainfinita");
     private static boolean segurando;
 
     /** id da entidade -> {tick em que começou, tick em que termina, direção x, direção z, modo} */
@@ -52,7 +51,6 @@ public final class BarreiraCliente {
         public static void teclas(RegisterKeyMappingsEvent ev) {
             ev.register(TECLA);
             ev.register(TECLA_HABILIDADE);
-            ev.register(TECLA_TROCAR);
         }
     }
 
@@ -69,9 +67,6 @@ public final class BarreiraCliente {
             }
             // habilidades: C segura/solta, V troca
             while (TECLA_HABILIDADE.consumeClick()) { /* só limpa o clique */ }
-            while (TECLA_TROCAR.consumeClick()) {
-                if (mc.player != null && mc.screen == null) Rede.CANAL.sendToServer(new HabilidadePacote(0));
-            }
             boolean baixo = TECLA_HABILIDADE.isDown() && mc.player != null && mc.screen == null;
             if (baixo && !segurando) {
                 segurando = true;
@@ -87,9 +82,28 @@ public final class BarreiraCliente {
         }
 
         @SubscribeEvent
+        public static void clique(InputEvent.InteractionKeyMappingTriggered ev) {
+            // segurando C o botão esquerdo vira "apagar com o Azul" (e não bate em nada)
+            if (ev.isAttack() && TECLA_HABILIDADE.isDown()) {
+                ev.setCanceled(true);
+                ev.setSwingHand(false);
+                Rede.CANAL.sendToServer(new HabilidadePacote(3));
+            }
+        }
+
+        @SubscribeEvent
         public static void desenhar(RenderLivingEvent.Pre<?, ?> ev) {
             if (ESMAGADOS.isEmpty()) return;
             float[] v = ESMAGADOS.get(ev.getEntity().getId());
+            if (v != null && v[4] == 2.0F) {
+                // Azul apagando o mob: encolhe cada vez mais rápido até sumir
+                long agora = Minecraft.getInstance().level.getGameTime();
+                float total = Math.max(1.0F, v[1] - v[0]);
+                float t = Math.min(1.0F, Math.max(0.0F, (agora - v[0] + ev.getPartialTick()) / total));
+                float esc = Math.max(0.001F, 1.0F - (float) Math.pow(t, 1.5D));
+                ev.getPoseStack().scale(esc, esc, esc);
+                return;
+            }
             if (v != null) {
                 // espremido de lado entre você e a parede: fica fino na direção da prensa e mais largo/alto no resto
                 long agora = Minecraft.getInstance().level.getGameTime();

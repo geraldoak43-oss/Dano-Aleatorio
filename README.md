@@ -14,13 +14,10 @@ Com a barreira ligada:
   Se você soltar antes, ele sobrevive, mas com a vida bem baixa.
 - Seus pets (lobos, gatos, cavalos domados) e os zumbis domesticados do mod Zumbi Domesticável não são empurrados.
 
-## Azul (Cursed Technique Lapse: Blue)
-- **C (segurar)**: carrega uma esfera azul na sua frente por até 3 segundos. **Soltar**: lança a esfera.
-  Quando ela bate (bloco, mob ou fim do alcance), ela **converge tudo pro centro**: mobs, itens, XP e projéteis são
-  puxados; quem chega no núcleo é espremido/esticado em direção a ele e machucado; blocos fracos do centro são
-  arrancados (só se o jogo deixar mobs destruírem blocos). No fim ela **colapsa**: onda de choque que joga tudo pra longe.
-  Quanto mais carregada, maior o alcance, mais forte e mais tempo dura (3 segundos de carga = **Azul Máximo**).
-- **V**: troca de habilidade.
-- **Passo Azul** (2ª habilidade, aperta **C**): a atração te puxa em alta velocidade na direção que você olha;
-  quem estiver no caminho leva uma pancada de caminhão (14 de dano e vai pra longe).
-- Você, seus pets e os zumbis domesticados não são afetados.
+## Azul (Cursed Technique Lapse: Blue), controlado
+- **Segure C**: o Azul procura o mob que você está olhando e **agarra** ele. O mob fica flutuando na sua frente,
+  brilhando de azul, dentro de uma esfera com núcleo branco, arcos de energia girando e estilhaços sendo sugados.
+- Com o mob agarrado, **botão esquerdo do mouse**: o Azul **apaga** o mob. Ele gira cada vez mais rápido e **encolhe
+  até sumir** (sem itens e sem XP), com uma onda de choque no final.
+- **Soltar C**: solta o mob (ele só não pode ser agarrado se for jogador, o Ender Dragon, seu pet ou zumbi domesticado).
+- Não tem tempo de recarga. Segurando C, o botão esquerdo não bate em nada.

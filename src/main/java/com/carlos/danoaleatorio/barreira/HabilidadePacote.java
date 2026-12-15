@@ -6,7 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
-/** Cliente -> servidor: 0 = trocar habilidade, 1 = apertou a tecla, 2 = soltou a tecla. */
+/** Cliente -> servidor: 1 = apertou C, 2 = soltou C, 3 = botão esquerdo. */
 public class HabilidadePacote {
     public final int acao;
 
