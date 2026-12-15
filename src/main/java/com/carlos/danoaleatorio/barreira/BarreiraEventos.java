@@ -218,7 +218,7 @@ public class BarreiraEventos {
     // =====================================================================================
     //  Mobs: empurrados a 1 bloco; sem saída = esmagados
     // =====================================================================================
-    private static boolean aliado(Player p, Entity e) {
+    static boolean aliado(Player p, Entity e) {
         if (e instanceof TamableAnimal t && t.isOwnedBy(p)) return true;
         if (e instanceof AbstractHorse h && p.getUUID().equals(h.getOwnerUUID())) return true;
         if (e == p.getVehicle() || e.isPassenger()) return true;
@@ -299,7 +299,7 @@ public class BarreiraEventos {
             nivel.playSound(null, cx, cy, cz, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5F, 0.5F);
         }
         if (n % 3 == 1) {
-            Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY.with(() -> m), new EsmagarPacote(m.getId(), 6, (float) nx, (float) nz));
+            Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY.with(() -> m), new EsmagarPacote(m.getId(), 6, (float) nx, (float) nz, 0));
         }
 
         // a vida cai até o mínimo no primeiros 0,75 segundo (e fica lá), sem matar antes dos 3 segundos

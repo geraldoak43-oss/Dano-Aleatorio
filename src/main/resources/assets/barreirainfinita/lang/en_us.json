@@ -1,4 +1,6 @@
 {
   "key.barreirainfinita.alternar": "Toggle the barrier",
-  "key.categories.barreirainfinita": "Infinite Barrier"
+  "key.barreirainfinita.habilidade": "Use ability (hold to charge Blue)",
+  "key.barreirainfinita.trocar": "Switch ability",
+  "key.categories.barreirainfinita": "Gojo's Infinity"
 }

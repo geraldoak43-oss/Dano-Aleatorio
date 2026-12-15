@@ -15,5 +15,6 @@ public final class Rede {
     public static void registrar() {
         CANAL.registerMessage(0, AlternarPacote.class, AlternarPacote::escrever, AlternarPacote::ler, AlternarPacote::tratar);
         CANAL.registerMessage(1, EsmagarPacote.class, EsmagarPacote::escrever, EsmagarPacote::ler, EsmagarPacote::tratar);
+        CANAL.registerMessage(2, HabilidadePacote.class, HabilidadePacote::escrever, HabilidadePacote::ler, HabilidadePacote::tratar);
     }
 }

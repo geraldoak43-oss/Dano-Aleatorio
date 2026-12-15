@@ -1,4 +1,6 @@
 {
   "key.barreirainfinita.alternar": "Ligar/desligar a barreira",
-  "key.categories.barreirainfinita": "Barreira Infinita"
+  "key.barreirainfinita.habilidade": "Usar habilidade (segurar para carregar o Azul)",
+  "key.barreirainfinita.trocar": "Trocar de habilidade",
+  "key.categories.barreirainfinita": "Infinito do Gojo"
 }

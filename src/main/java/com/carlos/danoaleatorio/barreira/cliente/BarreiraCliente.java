@@ -7,6 +7,7 @@ import org.lwjgl.glfw.GLFW;
 
 import com.carlos.danoaleatorio.barreira.AlternarPacote;
 import com.carlos.danoaleatorio.barreira.BarreiraInfinita;
+import com.carlos.danoaleatorio.barreira.HabilidadePacote;
 import com.carlos.danoaleatorio.barreira.Rede;
 
 import com.mojang.math.Axis;
@@ -25,18 +26,24 @@ public final class BarreiraCliente {
     public static final KeyMapping TECLA = new KeyMapping(
         "key.barreirainfinita.alternar", GLFW.GLFW_KEY_X, "key.categories.barreirainfinita");
 
-    /** id da entidade -> {tick em que começou, tick em que termina, direção x, direção z} */
+    public static final KeyMapping TECLA_HABILIDADE = new KeyMapping(
+        "key.barreirainfinita.habilidade", GLFW.GLFW_KEY_C, "key.categories.barreirainfinita");
+    public static final KeyMapping TECLA_TROCAR = new KeyMapping(
+        "key.barreirainfinita.trocar", GLFW.GLFW_KEY_V, "key.categories.barreirainfinita");
+    private static boolean segurando;
+
+    /** id da entidade -> {tick em que começou, tick em que termina, direção x, direção z, modo} */
     private static final Map<Integer, float[]> ESMAGADOS = new HashMap<>();
 
     private BarreiraCliente() {}
 
-    public static void marcarEsmagado(int id, int duracao, float nx, float nz) {
+    public static void marcarEsmagado(int id, int duracao, float nx, float nz, int modo) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         long agora = mc.level.getGameTime();
         float[] atual = ESMAGADOS.get(id);
         long inicio = (atual != null && atual[1] >= agora) ? (long) atual[0] : agora;   // continua a transição se já estava sendo espremido
-        ESMAGADOS.put(id, new float[] {inicio, agora + duracao, nx, nz});
+        ESMAGADOS.put(id, new float[] {inicio, agora + duracao, nx, nz, modo});
     }
 
     @Mod.EventBusSubscriber(modid = BarreiraInfinita.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -44,6 +51,8 @@ public final class BarreiraCliente {
         @SubscribeEvent
         public static void teclas(RegisterKeyMappingsEvent ev) {
             ev.register(TECLA);
+            ev.register(TECLA_HABILIDADE);
+            ev.register(TECLA_TROCAR);
         }
     }
 
@@ -57,6 +66,19 @@ public final class BarreiraCliente {
                 if (mc.player != null && mc.screen == null) {
                     Rede.CANAL.sendToServer(new AlternarPacote());
                 }
+            }
+            // habilidades: C segura/solta, V troca
+            while (TECLA_HABILIDADE.consumeClick()) { /* só limpa o clique */ }
+            while (TECLA_TROCAR.consumeClick()) {
+                if (mc.player != null && mc.screen == null) Rede.CANAL.sendToServer(new HabilidadePacote(0));
+            }
+            boolean baixo = TECLA_HABILIDADE.isDown() && mc.player != null && mc.screen == null;
+            if (baixo && !segurando) {
+                segurando = true;
+                Rede.CANAL.sendToServer(new HabilidadePacote(1));
+            } else if (!baixo && segurando) {
+                segurando = false;
+                Rede.CANAL.sendToServer(new HabilidadePacote(2));
             }
             if (mc.level != null && !ESMAGADOS.isEmpty()) {
                 long agora = mc.level.getGameTime();
@@ -72,9 +94,16 @@ public final class BarreiraCliente {
                 // espremido de lado entre você e a parede: fica fino na direção da prensa e mais largo/alto no resto
                 long agora = Minecraft.getInstance().level.getGameTime();
                 float t = Math.min(1.0F, (agora - v[0] + ev.getPartialTick()) / 8.0F);
-                float fino = 1.0F - 0.85F * t;      // direção da prensa
-                float lado = 1.0F + 0.6F * t;       // de lado
-                float alto = 1.0F + 0.12F * t;
+                float fino, lado, alto;
+                if (v[4] == 1.0F) {                  // Azul: esticado em direção ao centro (espaguetificação)
+                    fino = 1.0F + 1.1F * t;
+                    lado = 1.0F - 0.5F * t;
+                    alto = 1.0F - 0.25F * t;
+                } else {                             // esmagado na parede: fino na direção da prensa
+                    fino = 1.0F - 0.85F * t;
+                    lado = 1.0F + 0.6F * t;
+                    alto = 1.0F + 0.12F * t;
+                }
                 float graus = (float) Math.toDegrees(Math.atan2(-v[3], v[2]));
                 ev.getPoseStack().mulPose(Axis.YP.rotationDegrees(graus));
                 ev.getPoseStack().scale(fino, alto, lado);

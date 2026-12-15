@@ -15,5 +15,6 @@ public class BarreiraInfinita {
     public BarreiraInfinita() {
         Rede.registrar();
         MinecraftForge.EVENT_BUS.register(new BarreiraEventos());
+        MinecraftForge.EVENT_BUS.register(new AzulEventos());
     }
 }
