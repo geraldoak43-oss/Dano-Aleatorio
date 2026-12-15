@@ -10,6 +10,6 @@ Com a barreira ligada:
   Os seus próprios projéteis não são afetados.
 - **Mobs não chegam perto**: ficam a 1 bloco. Se você andar contra eles, são empurrados.
 - **Esmagamento na parede:** se você prensar o mob contra uma parede, ele é **espremido de lado**. Se ficar
-  prensado por **3 segundos inteiros**, ele morre (com uma onda de choque que joga os mobs em volta pra longe).
+  prensado por **1,5 segundo inteiro**, ele morre (com uma onda de choque que joga os mobs em volta pra longe).
   Se você soltar antes, ele sobrevive, mas com a vida bem baixa.
 - Seus pets (lobos, gatos, cavalos domados) e os zumbis domesticados do mod Zumbi Domesticável não são empurrados.

@@ -50,8 +50,8 @@ public class BarreiraEventos {
     private static final String ESM = "barreira_esm";                // quantos ticks esmagado
     private static final String ESM_T = "barreira_esm_t";            // tickCount do último esmagamento
     private static final String ESM_VIDA = "barreira_esm_vida";      // vida que o mob tinha ao começar a ser prensado
-    private static final int TICKS_PARA_MORRER = 60;                 // 3 segundos prensado na parede = morte
-    private static final int TICKS_ATE_VIDA_BAIXA = 20;              // em 1 segundo a vida cai até o mínimo
+    private static final int TICKS_PARA_MORRER = 30;                 // 1,5 segundo prensado na parede = morte
+    private static final int TICKS_ATE_VIDA_BAIXA = 15;             // em 0,75 segundo a vida cai até o mínimo
 
     private static final double FOLGA = 1.0D;           // distância da barreira até o corpo: 1 bloco
     private static final double MEIA_LARGURA_JOGADOR = 0.3D;
@@ -302,7 +302,7 @@ public class BarreiraEventos {
             Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY.with(() -> m), new EsmagarPacote(m.getId(), 6, (float) nx, (float) nz));
         }
 
-        // a vida cai até o mínimo no primeiro segundo (e fica lá), sem matar antes dos 3 segundos
+        // a vida cai até o mínimo no primeiros 0,75 segundo (e fica lá), sem matar antes dos 3 segundos
         float inicio = d.getFloat(ESM_VIDA);
         float minima = Math.max(1.0F, m.getMaxHealth() * 0.1F);
         if (inicio > minima) {
@@ -336,7 +336,7 @@ public class BarreiraEventos {
             nivel.sendParticles(ParticleTypes.CRIT, cx, cy, cz, 8, 0.4D, 0.1D, 0.4D, 0.3D);
         }
 
-        if (n >= TICKS_PARA_MORRER) {                 // 3 segundos inteiros: acabou
+        if (n >= TICKS_PARA_MORRER) {                 // 1,5 segundo inteiro: acabou
             m.setLastHurtByMob(p);
             m.invulnerableTime = 0;
             m.hurt(m.damageSources().genericKill(), 1.0E6F);
