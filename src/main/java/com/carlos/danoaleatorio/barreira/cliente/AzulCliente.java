@@ -41,6 +41,7 @@ public final class AzulCliente {
     private static final ResourceLocation RISCO = new ResourceLocation(BarreiraInfinita.MODID, "textures/effect/azul_risco.png");
     private static final ResourceLocation NUCLEO = new ResourceLocation(BarreiraInfinita.MODID, "textures/effect/azul_nucleo.png");
 
+    private static final float ESC = 1.9F;   // tamanho dos riscos
     private static final int N_RISCOS = 16;
     private static final Quaternionf[] BASE = new Quaternionf[N_RISCOS];
     private static final float[] VEL = new float[N_RISCOS];
@@ -174,7 +175,7 @@ public final class AzulCliente {
                     ps.pushPose();
                     ps.mulPose(BASE[i]);
                     ps.mulPose(Axis.ZP.rotation(tempo * VEL[i]));
-                    float s = TAM[i] * pulso;
+                    float s = TAM[i] * pulso * ESC;
                     ps.translate(0.25D * s, 0.0D, 0.0D);
                     quad(vc, ps, s, 255);
                     ps.popPose();
@@ -184,9 +185,9 @@ public final class AzulCliente {
                 RenderType tn = RenderType.eyes(NUCLEO);
                 VertexConsumer vn = buf.getBuffer(tn);
                 ps.mulPose(ev.getCamera().rotation());
-                quad(vn, ps, 5.0F * pulso, 150);
-                quad(vn, ps, 2.4F * pulso, 255);
-                quad(vn, ps, 1.0F * pulso, 255);
+                quad(vn, ps, 8.0F * pulso, 150);
+                quad(vn, ps, 3.6F * pulso, 255);
+                quad(vn, ps, 1.5F * pulso, 255);
                 buf.endBatch(tn);
                 ps.popPose();
             }

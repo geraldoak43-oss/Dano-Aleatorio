@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -33,12 +35,12 @@ import net.minecraftforge.network.PacketDistributor;
  * e mobs que chegam perto são sugados (esticam e afinam até sumir). Soltar C desliga o Azul.
  */
 public class AzulEventos {
-    private static final double DISTANCIA = 4.2D;        // quão longe, na sua frente, o Azul fica
-    private static final double RAIO_BLOCOS = 3.0D;      // blocos dentro desse raio são puxados
-    private static final double RAIO_MOBS = 5.0D;        // mobs dentro desse raio são sugados
-    private static final double ZONA_JOGADOR = 2.2D;     // não puxa blocos colados em você
-    private static final int BLOCOS_POR_TIQUE = 3;
-    private static final int TENTATIVAS_POR_TIQUE = 28;
+    private static final double DISTANCIA = 8.0D;        // quão longe, na sua frente, o Azul fica
+    private static final double RAIO_BLOCOS = 7.0D;      // blocos dentro desse raio são puxados
+    private static final double RAIO_MOBS = 10.0D;        // mobs dentro desse raio são sugados
+    private static final double ZONA_JOGADOR = 2.5D;     // não puxa blocos colados em você
+    private static final int BLOCOS_POR_TIQUE = 14;
+    private static final int TENTATIVAS_POR_TIQUE = 160;
 
     private static final Map<UUID, Azul> AZUIS = new HashMap<>();
 
@@ -51,6 +53,7 @@ public class AzulEventos {
         Vec3 pos;
         int tempo;
         final Map<Integer, Sugado> mobs = new HashMap<>();
+        AzulEntidade bola;
     }
 
     // ------------------------------------------------------------------ tecla C
@@ -72,6 +75,7 @@ public class AzulEventos {
         Azul a = AZUIS.remove(p.getUUID());
         if (a == null) return;
         ServerLevel nivel = p.serverLevel();
+        if (a.bola != null) a.bola.discard();
         for (Map.Entry<Integer, Sugado> en : a.mobs.entrySet()) {
             Entity e = nivel.getEntity(en.getKey());
             if (e != null) restaurar(e, en.getValue());
@@ -88,9 +92,10 @@ public class AzulEventos {
         e.hurtMarked = true;
     }
 
+    /** Tudo é sugado, menos você, jogadores, o Ender Dragon, a esfera e seus pets. */
     private static boolean podeSugar(ServerPlayer p, Entity e) {
-        return e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e != p
-            && !(e instanceof Player) && !(e instanceof EnderDragon)
+        return e.isAlive() && !e.isSpectator() && e != p
+            && !(e instanceof Player) && !(e instanceof EnderDragon) && !(e instanceof AzulEntidade)
             && !e.isPassenger() && !e.isVehicle()
             && !BarreiraEventos.aliado(p, e);
     }
@@ -111,6 +116,13 @@ public class AzulEventos {
             Vec3 alvo = olhos.add(p.getLookAngle().scale(DISTANCIA));
             a.pos = (a.pos == null) ? alvo : a.pos.add(alvo.subtract(a.pos).scale(0.5D));
             Vec3 c = a.pos;
+            if (a.bola == null || a.bola.isRemoved() || a.bola.level() != nivel) {
+                a.bola = new AzulEntidade(BarreiraInfinita.AZUL.get(), nivel);
+                a.bola.manter(c);
+                nivel.addFreshEntity(a.bola);
+            } else {
+                a.bola.manter(c);
+            }
             Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p),
                 new AzulPacote(p.getUUID(), c.x, c.y, c.z, true));
 
@@ -143,12 +155,13 @@ public class AzulEventos {
             Vec3 pt = c.add(Math.cos(ang) * rr * r, y * r, Math.sin(ang) * rr * r);
             BlockPos bp = BlockPos.containing(pt);
             BlockState st = nivel.getBlockState(bp);
-            if (st.isAir() || st.getDestroySpeed(nivel, bp) < 0.0F || !st.getFluidState().isEmpty()) continue;
-            if (nivel.getBlockEntity(bp) != null) continue;
+            if (st.isAir() || !nivel.isInWorldBounds(bp)) continue;
             Vec3 bc = Vec3.atCenterOf(bp);
             if (bc.distanceToSqr(olhos) < ZONA_JOGADOR * ZONA_JOGADOR || bc.distanceToSqr(corpo) < ZONA_JOGADOR * ZONA_JOGADOR) continue;
 
-            nivel.removeBlock(bp, false);
+            BlockEntity be = nivel.getBlockEntity(bp);
+            if (be instanceof Clearable limpavel) limpavel.clearContent();   // baús etc. somem junto, sem soltar itens
+            nivel.setBlock(bp, Blocks.AIR.defaultBlockState(), 3);
             feitos++;
             Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p),
                 new BlocoSugadoPacote(Block.getId(st), bp, (float) c.x, (float) c.y, (float) c.z));
@@ -158,7 +171,7 @@ public class AzulEventos {
     private static void sugarMobs(ServerLevel nivel, ServerPlayer p, Azul a, Vec3 c) {
         // novos mobs que chegaram perto
         AABB caixa = new AABB(c.x - RAIO_MOBS, c.y - RAIO_MOBS, c.z - RAIO_MOBS, c.x + RAIO_MOBS, c.y + RAIO_MOBS, c.z + RAIO_MOBS);
-        for (LivingEntity e : nivel.getEntitiesOfClass(LivingEntity.class, caixa, x -> podeSugar(p, x))) {
+        for (Entity e : nivel.getEntitiesOfClass(Entity.class, caixa, x -> podeSugar(p, x))) {
             if (a.mobs.containsKey(e.getId())) continue;
             Vec3 ce = e.position().add(0.0D, e.getBbHeight() / 2.0D, 0.0D);
             if (ce.distanceTo(c) > RAIO_MOBS) continue;
@@ -199,7 +212,7 @@ public class AzulEventos {
                 m.getNavigation().stop();
                 m.setTarget(null);
             }
-            Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY.with(() -> e),
+            if (e instanceof LivingEntity) Rede.CANAL.send(PacketDistributor.TRACKING_ENTITY.with(() -> e),
                 new SugadoPacote(e.getId(), (float) c.x, (float) c.y, (float) c.z, s.distInicial));
         }
     }

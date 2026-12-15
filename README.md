@@ -15,8 +15,9 @@ Com a barreira ligada:
 - Seus pets (lobos, gatos, cavalos domados) e os zumbis domesticados do mod Zumbi Domesticável não são empurrados.
 
 ## Azul (Cursed Technique Lapse: Blue)
-- **Segure C**: uma esfera azul 3D (núcleo brilhante e riscos de energia girando) aparece a uns 4 blocos na sua frente e acompanha a sua mira.
-- **Blocos** perto do Azul são puxados: esticam e afinam em direção ao centro até sumirem (sem drops).
-- **Mobs** que chegam perto são sugados do mesmo jeito (esticam e afinam, sem achatar) e somem, sem itens e sem XP.
-- **Soltar C**: o Azul desaparece. Não agarra jogadores, o Ender Dragon nem seus pets/zumbis domesticados.
-- Não tem tempo de recarga e o botão esquerdo continua normal.
+Precisa do mod **GeckoLib 4.8.x** na pasta mods.
+- **Segure C**: uma esfera azul 3D (GeckoLib) com riscos de energia girando aparece uns 8 blocos na sua frente e acompanha a sua mira.
+- **Blocos** num raio de 7 blocos em volta dela são puxados: esticam e afinam até sumirem. Destrói tudo (camas, baús, bedrock...), sem drops.
+- **Mobs e itens** num raio de 10 blocos são sugados do mesmo jeito e somem, sem itens e sem XP.
+- Seus pets (e zumbis domesticados), você, outros jogadores e o Ender Dragon ficam de fora.
+- **Soltar C**: o Azul desaparece. Sem recarga; o botão esquerdo continua normal.
