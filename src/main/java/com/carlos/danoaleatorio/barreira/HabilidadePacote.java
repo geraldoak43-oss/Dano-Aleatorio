@@ -6,7 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
-/** Cliente -> servidor: 1 = apertou C, 2 = soltou C, 3 = botão esquerdo. */
+/** Cliente -> servidor: 1 = apertou C, 2 = soltou C. */
 public class HabilidadePacote {
     public final int acao;
 

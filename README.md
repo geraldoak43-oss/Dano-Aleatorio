@@ -14,10 +14,9 @@ Com a barreira ligada:
   Se você soltar antes, ele sobrevive, mas com a vida bem baixa.
 - Seus pets (lobos, gatos, cavalos domados) e os zumbis domesticados do mod Zumbi Domesticável não são empurrados.
 
-## Azul (Cursed Technique Lapse: Blue), controlado
-- **Segure C**: o Azul procura o mob que você está olhando e **agarra** ele. O mob fica flutuando na sua frente,
-  brilhando de azul, dentro de uma esfera com núcleo branco, arcos de energia girando e estilhaços sendo sugados.
-- Com o mob agarrado, **botão esquerdo do mouse**: o Azul **apaga** o mob. Ele gira cada vez mais rápido e **encolhe
-  até sumir** (sem itens e sem XP), com uma onda de choque no final.
-- **Soltar C**: solta o mob (ele só não pode ser agarrado se for jogador, o Ender Dragon, seu pet ou zumbi domesticado).
-- Não tem tempo de recarga. Segurando C, o botão esquerdo não bate em nada.
+## Azul (Cursed Technique Lapse: Blue)
+- **Segure C**: uma esfera azul 3D (núcleo brilhante e riscos de energia girando) aparece a uns 4 blocos na sua frente e acompanha a sua mira.
+- **Blocos** perto do Azul são puxados: esticam e afinam em direção ao centro até sumirem (sem drops).
+- **Mobs** que chegam perto são sugados do mesmo jeito (esticam e afinam, sem achatar) e somem, sem itens e sem XP.
+- **Soltar C**: o Azul desaparece. Não agarra jogadores, o Ender Dragon nem seus pets/zumbis domesticados.
+- Não tem tempo de recarga e o botão esquerdo continua normal.

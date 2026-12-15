@@ -16,5 +16,8 @@ public final class Rede {
         CANAL.registerMessage(0, AlternarPacote.class, AlternarPacote::escrever, AlternarPacote::ler, AlternarPacote::tratar);
         CANAL.registerMessage(1, EsmagarPacote.class, EsmagarPacote::escrever, EsmagarPacote::ler, EsmagarPacote::tratar);
         CANAL.registerMessage(2, HabilidadePacote.class, HabilidadePacote::escrever, HabilidadePacote::ler, HabilidadePacote::tratar);
+        CANAL.registerMessage(3, AzulPacote.class, AzulPacote::escrever, AzulPacote::ler, AzulPacote::tratar);
+        CANAL.registerMessage(4, SugadoPacote.class, SugadoPacote::escrever, SugadoPacote::ler, SugadoPacote::tratar);
+        CANAL.registerMessage(5, BlocoSugadoPacote.class, BlocoSugadoPacote::escrever, BlocoSugadoPacote::ler, BlocoSugadoPacote::tratar);
     }
 }

@@ -4,12 +4,12 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="barreirainfinita"
-version="1.2.0"
+version="1.3.0"
 displayName="Infinito do Gojo"
 authors="Carlos"
 description='''
-Barreira infinita estilo Gojo (tecla X) e o Azul: segure C para agarrar o mob que você está olhando;
-com ele agarrado, o botão esquerdo apaga o mob, que encolhe até sumir.
+Barreira infinita estilo Gojo (tecla X) e o Azul: segure C e uma esfera azul aparece na sua frente,
+puxando blocos e sugando mobs.
 '''
 
 [[dependencies.barreirainfinita]]

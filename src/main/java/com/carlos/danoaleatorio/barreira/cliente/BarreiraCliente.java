@@ -15,7 +15,6 @@ import com.mojang.math.Axis;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.event.TickEvent;
@@ -78,16 +77,6 @@ public final class BarreiraCliente {
             if (mc.level != null && !ESMAGADOS.isEmpty()) {
                 long agora = mc.level.getGameTime();
                 ESMAGADOS.values().removeIf(v -> v[1] < agora);
-            }
-        }
-
-        @SubscribeEvent
-        public static void clique(InputEvent.InteractionKeyMappingTriggered ev) {
-            // segurando C o botão esquerdo vira "apagar com o Azul" (e não bate em nada)
-            if (ev.isAttack() && TECLA_HABILIDADE.isDown()) {
-                ev.setCanceled(true);
-                ev.setSwingHand(false);
-                Rede.CANAL.sendToServer(new HabilidadePacote(3));
             }
         }
 
