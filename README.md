@@ -23,7 +23,7 @@ Precisa do mod **GeckoLib 4.8.x** na pasta mods.
 - **Soltar C**: o Azul desaparece. Sem recarga; o botão esquerdo continua normal.
 
 ## Vermelho (Cursed Technique Reversal: Red)
-- **Aperte R**: uma bolinha vermelha com feixes cruzando surge na sua frente e cresce (~1 s).
-- Depois ela **dispara em linha reta** na direção que você mirava, **destruindo tudo** no caminho (blocos voam estilhaçados),
-  e some com um estouro depois de **16 blocos**.
-- Mobs que ela atravessa **morrem** com um buraco no corpo. Seus pets, outros jogadores e o Ender Dragon não são atingidos.
+- **Aperte R**: surge um risco vermelho fino, depois outro e outro, cruzando no mesmo ponto na sua frente; então aparece uma bolinha pequena e brilhante.
+- No lançamento há um clarão e estilhaços pontudos voando. A bola **dispara em linha reta** para onde você mirava,
+  **destruindo tudo** num raio de uns 2 blocos (blocos estilhaçados voam para longe), e some com um estouro depois de **24 blocos**.
+- Mobs que ela atravessa **morrem** e são lançados pra frente. Seus pets, outros jogadores e o Ender Dragon não são atingidos.
