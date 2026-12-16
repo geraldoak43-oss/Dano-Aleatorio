@@ -14,5 +14,6 @@ public final class AzulRegistro {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers ev) {
         ev.registerEntityRenderer(BarreiraInfinita.AZUL.get(), AzulRenderer::new);
+        ev.registerEntityRenderer(BarreiraInfinita.VERMELHO.get(), VermelhoRenderer::new);
     }
 }

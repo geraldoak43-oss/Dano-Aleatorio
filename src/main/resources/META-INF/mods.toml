@@ -4,12 +4,12 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="barreirainfinita"
-version="1.5.0"
+version="1.6.0"
 displayName="Infinito do Gojo"
 authors="Carlos"
 description='''
 Barreira infinita estilo Gojo (tecla X) e o Azul: segure C e uma esfera azul aparece na sua frente,
-puxando blocos e sugando mobs.
+puxando blocos e sugando mobs. Aperte R para disparar o Vermelho.
 '''
 
 [[dependencies.barreirainfinita]]

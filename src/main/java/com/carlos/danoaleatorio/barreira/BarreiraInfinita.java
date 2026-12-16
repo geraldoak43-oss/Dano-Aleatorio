@@ -27,10 +27,17 @@ public class BarreiraInfinita {
             .sized(1.0F, 1.0F).noSave().fireImmune().clientTrackingRange(16).updateInterval(1)
             .build("azul"));
 
+    /** A esfera 3D do Vermelho. */
+    public static final RegistryObject<EntityType<VermelhoEntidade>> VERMELHO = ENTIDADES.register("vermelho", () ->
+        EntityType.Builder.<VermelhoEntidade>of(VermelhoEntidade::new, MobCategory.MISC)
+            .sized(1.0F, 1.0F).noSave().fireImmune().clientTrackingRange(16).updateInterval(1)
+            .build("vermelho"));
+
     public BarreiraInfinita() {
         ENTIDADES.register(FMLJavaModLoadingContext.get().getModEventBus());
         Rede.registrar();
         MinecraftForge.EVENT_BUS.register(new BarreiraEventos());
         MinecraftForge.EVENT_BUS.register(new AzulEventos());
+        MinecraftForge.EVENT_BUS.register(new VermelhoEventos());
     }
 }

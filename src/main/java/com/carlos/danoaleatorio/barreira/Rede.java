@@ -19,5 +19,7 @@ public final class Rede {
         CANAL.registerMessage(3, AzulPacote.class, AzulPacote::escrever, AzulPacote::ler, AzulPacote::tratar);
         CANAL.registerMessage(4, SugadoPacote.class, SugadoPacote::escrever, SugadoPacote::ler, SugadoPacote::tratar);
         CANAL.registerMessage(5, BlocoSugadoPacote.class, BlocoSugadoPacote::escrever, BlocoSugadoPacote::ler, BlocoSugadoPacote::tratar);
+        CANAL.registerMessage(6, BlocoRepelidoPacote.class, BlocoRepelidoPacote::escrever, BlocoRepelidoPacote::ler, BlocoRepelidoPacote::tratar);
+        CANAL.registerMessage(7, BuracoPacote.class, BuracoPacote::escrever, BuracoPacote::ler, BuracoPacote::tratar);
     }
 }

@@ -64,9 +64,10 @@ public final class AzulCliente {
     private static final Map<Integer, float[]> SUGADOS = new HashMap<>();
 
     private static final class BlocoSug {
-        BlockState estado; BlockPos pos; float cx, cy, cz; long inicio;
+        BlockState estado; BlockPos pos; float cx, cy, cz; long inicio; boolean repelir;
     }
     private static final int DURACAO_BLOCO = 14;
+    private static final int DURACAO_REP = 14;
     private static final List<BlocoSug> BLOCOS = new ArrayList<>();
 
     private AzulCliente() {}
@@ -99,7 +100,18 @@ public final class AzulCliente {
         b.estado = Block.stateById(estadoId);
         b.pos = pos; b.cx = cx; b.cy = cy; b.cz = cz;
         b.inicio = mc.level.getGameTime();
-        if (BLOCOS.size() < 400) BLOCOS.add(b);
+        if (BLOCOS.size() < 900) BLOCOS.add(b);
+    }
+
+    /** Bloco estilhaçado pelo Vermelho: voa para longe girando e encolhe. (cx,cy,cz = direção) */
+    public static void blocoRepelido(int estadoId, BlockPos pos, float dx, float dy, float dz) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        BlocoSug b = new BlocoSug();
+        b.estado = Block.stateById(estadoId);
+        b.pos = pos; b.cx = dx; b.cy = dy; b.cz = dz; b.repelir = true;
+        b.inicio = mc.level.getGameTime();
+        if (BLOCOS.size() < 900) BLOCOS.add(b);
     }
 
     // ---------------------------------------------------------------- desenho
@@ -139,11 +151,24 @@ public final class AzulCliente {
             Iterator<BlocoSug> ib = BLOCOS.iterator();
             while (ib.hasNext()) {
                 BlocoSug b = ib.next();
-                float p = (agora - b.inicio + parcial) / DURACAO_BLOCO;
+                float p = (agora - b.inicio + parcial) / (b.repelir ? DURACAO_REP : DURACAO_BLOCO);
                 if (p >= 1.0F) { ib.remove(); continue; }
                 if (p < 0.0F) p = 0.0F;
                 if (b.estado.getRenderShape() != RenderShape.MODEL) continue;
                 double ix = b.pos.getX() + 0.5D, iy = b.pos.getY() + 0.5D, iz = b.pos.getZ() + 0.5D;
+                if (b.repelir) {
+                    float e2 = 1.0F - (1.0F - p) * (1.0F - p);
+                    ps.pushPose();
+                    ps.translate(ix + b.cx * e2 * 5.0D - cam.x, iy + b.cy * e2 * 5.0D - 2.0D * p * p - cam.y, iz + b.cz * e2 * 5.0D - cam.z);
+                    ps.mulPose(Axis.YP.rotationDegrees(p * 420.0F));
+                    ps.mulPose(Axis.XP.rotationDegrees(p * 300.0F));
+                    float sc = Math.max(0.02F, 1.0F - p * p);
+                    ps.scale(sc, sc, sc);
+                    ps.translate(-0.5D, -0.5D, -0.5D);
+                    mc.getBlockRenderer().renderSingleBlock(b.estado, ps, buf, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                    ps.popPose();
+                    continue;
+                }
                 double dx = b.cx - ix, dy = b.cy - iy, dz = b.cz - iz;
                 double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 if (len < 0.01D) continue;

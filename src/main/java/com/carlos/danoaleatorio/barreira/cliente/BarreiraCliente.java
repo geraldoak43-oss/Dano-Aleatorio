@@ -28,6 +28,8 @@ public final class BarreiraCliente {
 
     public static final KeyMapping TECLA_HABILIDADE = new KeyMapping(
         "key.barreirainfinita.habilidade", GLFW.GLFW_KEY_C, "key.categories.barreirainfinita");
+    public static final KeyMapping TECLA_VERMELHO = new KeyMapping(
+        "key.barreirainfinita.vermelho", GLFW.GLFW_KEY_R, "key.categories.barreirainfinita");
     private static boolean segurando;
 
     /** id da entidade -> {tick em que começou, tick em que termina, direção x, direção z, modo} */
@@ -50,6 +52,7 @@ public final class BarreiraCliente {
         public static void teclas(RegisterKeyMappingsEvent ev) {
             ev.register(TECLA);
             ev.register(TECLA_HABILIDADE);
+            ev.register(TECLA_VERMELHO);
         }
     }
 
@@ -64,7 +67,10 @@ public final class BarreiraCliente {
                     Rede.CANAL.sendToServer(new AlternarPacote());
                 }
             }
-            // habilidades: C segura/solta, V troca
+            while (TECLA_VERMELHO.consumeClick()) {
+                if (mc.player != null && mc.screen == null) Rede.CANAL.sendToServer(new HabilidadePacote(4));
+            }
+            // habilidades: C segura/solta
             while (TECLA_HABILIDADE.consumeClick()) { /* só limpa o clique */ }
             boolean baixo = TECLA_HABILIDADE.isDown() && mc.player != null && mc.screen == null;
             if (baixo && !segurando) {

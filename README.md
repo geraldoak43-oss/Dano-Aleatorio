@@ -21,3 +21,9 @@ Precisa do mod **GeckoLib 4.8.x** na pasta mods.
 - **Mobs e itens** num raio de 10 blocos são sugados do mesmo jeito e somem, sem itens e sem XP.
 - Seus pets (e zumbis domesticados), você, outros jogadores e o Ender Dragon ficam de fora.
 - **Soltar C**: o Azul desaparece. Sem recarga; o botão esquerdo continua normal.
+
+## Vermelho (Cursed Technique Reversal: Red)
+- **Aperte R**: uma bolinha vermelha com feixes cruzando surge na sua frente e cresce (~1 s).
+- Depois ela **dispara em linha reta** na direção que você mirava, **destruindo tudo** no caminho (blocos voam estilhaçados),
+  e some com um estouro depois de **16 blocos**.
+- Mobs que ela atravessa **morrem** com um buraco no corpo. Seus pets, outros jogadores e o Ender Dragon não são atingidos.
